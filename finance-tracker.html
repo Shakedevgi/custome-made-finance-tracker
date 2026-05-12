@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finance Tracker</title>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
+
+    :root {
+      --bg: #0a0f19;
+      --bg-2: #101827;
+      --card: rgba(15, 23, 42, 0.72);
+      --card-strong: rgba(15, 23, 42, 0.95);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #243247;
+      --accent: #10b981;
+      --accent-soft: #134e4a;
+      --danger: #ef4444;
+      --danger-soft: #4c1d1d;
+      --warn: #f59e0b;
+      --header-grad-a: #0b1220;
+      --header-grad-b: #132138;
+      --radius: 12px;
+      --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "DM Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, #070b13 0%, var(--bg) 30%, #060a13 100%);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+    }
+
+    .app {
+      width: min(1320px, 95vw);
+      margin: 24px auto 56px;
+    }
+
+    .header {
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, var(--header-grad-a), var(--header-grad-b));
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .title h1 { margin: 0; font-size: 1.35rem; letter-spacing: 0.2px; }
+    .subtitle { margin-top: 4px; color: var(--muted); font-size: 0.92rem; }
+
+    .actions { display: flex; gap: 8px; }
+    button, .button {
+      border: 1px solid var(--border);
+      background: #121c2d;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    button:hover { border-color: #334155; }
+    button.primary { background: #0f766e; border-color: #0f766e; }
+    button.danger { background: var(--danger-soft); border-color: #7f1d1d; color: #fecaca; }
+    button.ghost { background: transparent; }
+    button.icon {
+      width: 30px; height: 30px; padding: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    .trend-card, .card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow);
+    }
+
+    .trend-card { padding: 12px 16px; margin-bottom: 16px; }
+    .trend-title { margin: 0 0 8px; font-size: 0.92rem; color: var(--muted); }
+    .trend-wrap { height: 200px; }
+
+    .month-nav {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .month-tab {
+      border: 1px solid var(--border);
+      background: #101828;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.88rem;
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .month-tab.active {
+      border-color: #0f766e;
+      background: rgba(15, 118, 110, 0.2);
+    }
+
+    .month-heading {
+      margin: 4px 0 14px;
+      font-size: 1.55rem;
+      letter-spacing: 0.3px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card-strong);
+      padding: 10px 12px;
+    }
+    .stat .label { font-size: 0.77rem; color: var(--muted); }
+    .stat .value {
+      margin-top: 4px;
+      font-size: 1.06rem;
+      font-family: var(--mono);
+      font-weight: 600;
+    }
+    .positive { color: #34d399; }
+    .negative { color: #fda4af; }
+
+    details.section {
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      overflow: hidden;
+    }
+    details.section > summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 12px 14px;
+      border-bottom: 1px solid #1f2b40;
+      font-weight: 600;
+    }
+    details.section[open] > summary { background: rgba(15, 23, 42, 0.75); }
+    .section-body { padding: 12px; }
+
+    .grid-2, .grid-3 {
+      display: grid; gap: 10px;
+    }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    .field {
+      border: 1px solid var(--border);
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 9px 10px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #243247;
+      background: #0b1323;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-family: var(--sans);
+      font-size: 0.88rem;
+    }
+    input.money { font-family: var(--mono); }
+    textarea { resize: vertical; min-height: 32px; }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .dropzone {
+      border: 1px dashed #355072;
+      background: rgba(15, 23, 42, 0.42);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.87rem;
+      margin-bottom: 10px;
+    }
+    .dropzone.drag { border-color: #14b8a6; color: #99f6e4; background: rgba(20, 184, 166, 0.12); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      border-bottom: 1px solid #1f2a3a;
+      padding: 8px 6px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      color: #9fb2cd;
+      font-weight: 600;
+      cursor: default;
+    }
+    th.sortable { cursor: pointer; }
+    tr:hover td { background: rgba(15, 23, 42, 0.5); }
+    .amount-cell {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .total-row td {
+      font-weight: 700;
+      border-top: 1px solid #2f3e58;
+      background: rgba(15, 23, 42, 0.85);
+    }
+    .tag {
+      display: inline-block;
+      border: 1px solid #325271;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.74rem;
+      color: #bfdbfe;
+    }
+    .split {
+      display: grid;
+      grid-template-columns: minmax(280px, 35%) 1fr;
+      gap: 10px;
+    }
+    .donut-wrap { height: 250px; }
+
+    .net-worth-big {
+      font-size: 1.7rem;
+      font-family: var(--mono);
+      margin: 8px 0;
+      color: #6ee7b7;
+    }
+    .meta-line {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .empty-state {
+      border: 1px dashed #325071;
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 14px;
+      padding: 34px 24px;
+      text-align: center;
+    }
+    .empty-state-title { margin-top: 0; }
+    .panel-pad { padding: 10px; }
+    .stack-gap { margin-top: 8px; }
+    .section-subtitle {
+      margin: 0 0 8px;
+      font-size: 0.95rem;
+    }
+    .card-block { margin-bottom: 10px; }
+    .toolbar-top { margin-top: 10px; }
+
+    .toast-wrap {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      display: grid;
+      gap: 8px;
+      z-index: 1000;
+    }
+    .toast {
+      min-width: 220px;
+      max-width: 320px;
+      border: 1px solid var(--border);
+      background: #0e1728;
+      border-radius: 10px;
+      padding: 9px 10px;
+      box-shadow: var(--shadow);
+      font-size: 0.85rem;
+    }
+    .toast.success { border-color: #0f766e; }
+    .toast.error { border-color: #7f1d1d; color: #fecaca; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1200;
+    }
+    .modal {
+      width: min(480px, 92vw);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #0f172a;
+      padding: 14px;
+    }
+    .modal h3 { margin: 0 0 8px; }
+    .modal p { color: var(--muted); margin: 0 0 10px; }
+    .modal .row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      justify-content: flex-end;
+    }
+
+    .hidden { display: none !important; }
+    .small { font-size: 0.78rem; color: var(--muted); }
+    .clickable { cursor: pointer; color: #93c5fd; text-decoration: underline dotted; }
+
+    @media (max-width: 1100px) {
+      .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app"></div>
+  <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+  <div class="toast-wrap" id="toasts"></div>
+  <div id="modalRoot"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script type="module">
+    const STORAGE_KEY = "financeTracker";
+    const DEFAULT_CATEGORIES = [
+      "Food & Restaurants", "Fashion", "Technology", "Travel", "Entertainment",
+      "Fuel", "Health", "Gifts", "Snacks", "Other"
+    ];
+    const DEFAULT_ASSETS = [
+      "S&P 500", "ACWI", "Bonds (אג\"ח)", "IBIT", "BMNR", "T1", "Cash in Portfolio (מזומן בתיק)"
+    ];
+
+    let state = loadState();
+    let activeMonthId = state.months[0]?.id || null;
+    let chargeSort = { key: "date", dir: "desc" };
+    let categoryFilter = "";
+    let editingChargeId = null;
+    let trendChart = null;
+    let donutChart = null;
+    let saveTimer = null;
+
+    const app = document.getElementById("app");
+    const toastWrap = document.getElementById("toasts");
+    const modalRoot = document.getElementById("modalRoot");
+    const importJsonInput = document.getElementById("importJsonInput");
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { months: [], categories: [...DEFAULT_CATEGORIES] };
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.months)) throw new Error("Invalid saved data");
+        if (!Array.isArray(parsed.categories)) parsed.categories = [...DEFAULT_CATEGORIES];
+        return parsed;
+      } catch (err) {
+        console.error(err);
+        return { months: [], categories: [...DEFAULT_CATEGORIES] };
+      }
+    }
+
+    function save(showToast = false) {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (showToast) showToastMsg("Saved", "success");
+      }, 300);
+    }
+
+    function uid() { return crypto.randomUUID(); }
+    function activeMonth() { return state.months.find((m) => m.id === activeMonthId) || null; }
+
+    function makeMonth(name) {
+      return {
+        id: uid(),
+        name,
+        income: {
+          grossSalary: 0,
+          netSalary: 0,
+          afterCharges: 0,
+          transferToSavings: 0,
+          checkingAccount: 0,
+          afterTaxCapital: ""
+        },
+        charges: [],
+        portfolio: {
+          asOf: "",
+          assets: DEFAULT_ASSETS.map((n) => ({ id: uid(), name: n, amountILS: 0, amountUSD: null, note: "" }))
+        },
+        bank: {
+          moneyMarketFund: 0,
+          fixedDeposit: 0,
+          fixedDepositLabel: "02/26",
+          otherLabel: "",
+          otherAmount: 0
+        },
+        netWorthAfterTax: ""
+      };
+    }
+
+    function parseMoney(value) {
+      if (value === null || value === undefined || value === "") return 0;
+      const clean = String(value).replace(/[^\d.-]/g, "");
+      const num = Number(clean);
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function fmtILS(v) {
+      const num = Number(v || 0);
+      return new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(num);
+    }
+
+    function moneyClass(v) {
+      const n = Number(v || 0);
+      if (n > 0) return "positive";
+      if (n < 0) return "negative";
+      return "";
+    }
+
+    function getMonthComputed(month) {
+      const chargesTotal = month.charges.reduce((s, c) => s + Number(c.amount || 0), 0);
+      const netSalary = Number(month.income.netSalary || 0);
+      const savings = netSalary - chargesTotal;
+      const portfolioILS = month.portfolio.assets.reduce((s, a) => s + Number(a.amountILS || 0), 0);
+      const portfolioUSD = month.portfolio.assets.reduce((s, a) => s + Number(a.amountUSD || 0), 0);
+      const bankTotal =
+        Number(month.bank.moneyMarketFund || 0) +
+        Number(month.bank.fixedDeposit || 0) +
+        Number(month.bank.otherAmount || 0);
+      const netWorth = portfolioILS + bankTotal;
+      return { chargesTotal, netSalary, savings, portfolioILS, portfolioUSD, bankTotal, netWorth };
+    }
+
+    function globalCategories() {
+      const set = new Set(state.categories);
+      for (const m of state.months) for (const c of m.charges) if (c.category) set.add(c.category);
+      return Array.from(set).sort((a, b) => a.localeCompare(b));
+    }
+
+    function render() {
+      const month = activeMonth();
+      if (!month && state.months.length > 0) activeMonthId = state.months[0].id;
+      const current = activeMonth();
+
+      app.innerHTML = `
+        <header class="header">
+          <div class="title">
+            <h1>Personal Finance Tracker</h1>
+            <div class="subtitle">Local-first monthly dashboard • Data stored in your browser</div>
+          </div>
+          <div class="actions">
+            <button id="exportJsonBtn">Export JSON</button>
+            <button id="importJsonBtn">Import JSON</button>
+          </div>
+        </header>
+        <section class="trend-card">
+          <p class="trend-title">Month-to-Month Trend (Charges vs Net Worth)</p>
+          <div class="trend-wrap"><canvas id="trendChart"></canvas></div>
+        </section>
+        <nav class="month-nav" id="monthNav"></nav>
+        ${!current ? emptyStateHtml() : monthHtml(current)}
+      `;
+
+      renderMonthTabs();
+      renderTrendChart();
+      if (current) renderDonutChart(current);
+      bindGlobalEvents();
+    }
+
+    function emptyStateHtml() {
+      return `
+        <div class="empty-state">
+          <h2 class="empty-state-title">Welcome</h2>
+          <p class="small">Create your first month to start tracking salary, charges, and net worth.</p>
+          <button id="createFirstMonthBtn" class="primary">+ Create First Month</button>
+        </div>
+      `;
+    }
+
+    function monthHtml(month) {
+      const computed = getMonthComputed(month);
+      const catData = getCategoryData(month);
+      const { chargesRows, chargesTotal, importedTotal, manualTotal } = getSortedCharges(month);
+
+      return `
+        <h2 class="month-heading">${escapeHtml(month.name)}</h2>
+        <section class="stats">
+          <div class="stat"><div class="label">💰 Net Salary</div><div class="value ${moneyClass(computed.netSalary)}">₪ ${fmtILS(computed.netSalary)}</div></div>
+          <div class="stat"><div class="label">💳 Total Charges</div><div class="value ${moneyClass(-computed.chargesTotal)}">₪ ${fmtILS(computed.chargesTotal)}</div></div>
+          <div class="stat"><div class="label">📊 Savings</div><div class="value ${moneyClass(computed.savings)}">₪ ${fmtILS(computed.savings)}</div></div>
+          <div class="stat"><div class="label">🏦 Net Worth</div><div class="value ${moneyClass(computed.netWorth)}">₪ ${fmtILS(computed.netWorth)}</div></div>
+        </section>
+
+        <details class="section" open>
+          <summary>1. Income & Balances</summary>
+          <div class="section-body grid-3">
+            ${incomeField("Gross Salary", "grossSalary", month.income.grossSalary)}
+            ${incomeField("Net Salary", "netSalary", month.income.netSalary)}
+            ${incomeField("After Credit Charges", "afterCharges", month.income.afterCharges)}
+            ${incomeField("Transfer to Savings", "transferToSavings", month.income.transferToSavings)}
+            ${incomeField("Checking Account (עו\"ש)", "checkingAccount", month.income.checkingAccount)}
+            <div class="field"><label>After-Tax Capital (manual)</label><input data-action="income-text" data-key="afterTaxCapital" value="${escapeAttr(month.income.afterTaxCapital || "")}" /></div>
+          </div>
+        </details>
+
+        <details class="section" open>
+          <summary>2. Credit Card Charges (Diners Mastercard)</summary>
+          <div class="section-body">
+            <div class="toolbar">
+              <button class="primary" data-action="open-charge-modal">+ Add Charge</button>
+              <button data-action="trigger-excel-input">Import Excel</button>
+              <input id="excelInput" type="file" accept=".xlsx" class="hidden" />
+              <div class="small">${categoryFilter ? `Filtered by: <span class="tag">${escapeHtml(categoryFilter)}</span> <button data-action="clear-filter" class="ghost">Clear</button>` : "No category filter"}</div>
+            </div>
+            <div id="dropzone" class="dropzone">Drag & drop .xlsx file here</div>
+
+            <table>
+              <thead>
+                <tr>
+                  <th class="sortable" data-sort="date">Date ${sortMark("date")}</th>
+                  <th>Merchant/Description</th>
+                  <th class="sortable" data-sort="amount">Amount (₪) ${sortMark("amount")}</th>
+                  <th>Category</th>
+                  <th>Note</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${chargesRows.length ? chargesRows.map((row) => chargeRowHtml(row)).join("") : `<tr><td colspan="6" class="small">No charges for this month yet.</td></tr>`}
+                <tr class="total-row"><td colspan="2">Total</td><td class="amount-cell">₪ ${fmtILS(chargesTotal)}</td><td colspan="3"></td></tr>
+              </tbody>
+            </table>
+            <div class="meta-line">
+              <span>Diners imported: <strong>₪ ${fmtILS(importedTotal)}</strong></span>
+              <span>Manual: <strong>₪ ${fmtILS(manualTotal)}</strong></span>
+              <span>Total: <strong>₪ ${fmtILS(chargesTotal)}</strong></span>
+            </div>
+          </div>
+        </details>
+
+        <details class="section" open>
+          <summary>3. Category Breakdown</summary>
+          <div class="section-body split">
+            <div class="card panel-pad">
+              <div class="donut-wrap"><canvas id="donutChart"></canvas></div>
+            </div>
+            <div class="card panel-pad">
+              <table>
+                <thead><tr><th>Category</th><th>Total (₪)</th><th>% of Total</th></tr></thead>
+                <tbody>
+                  ${catData.rows.map((r) => `
+                    <tr>
+                      <td class="clickable" data-action="filter-category" data-category="${escapeAttr(r.category)}">${escapeHtml(r.category)}</td>
+                      <td class="amount-cell">₪ ${fmtILS(r.total)}</td>
+                      <td>${r.percent.toFixed(1)}%</td>
+                    </tr>
+                  `).join("")}
+                  <tr class="total-row"><td>Total</td><td class="amount-cell">₪ ${fmtILS(catData.total)}</td><td>100%</td></tr>
+                </tbody>
+              </table>
+              <div class="small stack-gap">Double-click a category in charges table to rename it for this month.</div>
+            </div>
+          </div>
+        </details>
+
+        <details class="section" open>
+          <summary>4. Investment Portfolio & Net Worth</summary>
+          <div class="section-body">
+            <div class="card panel-pad card-block">
+              <h3 class="section-subtitle">A. Investment Portfolio</h3>
+              <div class="grid-3">
+                <div class="field"><label>As of date (manual)</label><input data-action="portfolio-asof" value="${escapeAttr(month.portfolio.asOf || "")}" placeholder="May 10, 2026" /></div>
+              </div>
+              <div class="toolbar toolbar-top"><button data-action="add-asset">+ Add Asset</button></div>
+              <table>
+                <thead><tr><th>Asset Name</th><th>Amount (₪)</th><th>Amount ($)</th><th>Notes</th><th></th></tr></thead>
+                <tbody>
+                  ${month.portfolio.assets.map((a) => `
+                    <tr>
+                      <td><input data-action="asset-name" data-id="${a.id}" value="${escapeAttr(a.name)}" /></td>
+                      <td><input class="money" data-action="asset-ils" data-id="${a.id}" value="${a.amountILS || 0}" /></td>
+                      <td><input class="money" data-action="asset-usd" data-id="${a.id}" value="${a.amountUSD ?? ""}" /></td>
+                      <td><input data-action="asset-note" data-id="${a.id}" value="${escapeAttr(a.note || "")}" /></td>
+                      <td><button class="icon danger" data-action="delete-asset" data-id="${a.id}">🗑️</button></td>
+                    </tr>
+                  `).join("")}
+                  <tr class="total-row"><td>Total</td><td class="amount-cell">₪ ${fmtILS(computed.portfolioILS)}</td><td class="amount-cell">$ ${fmtILS(computed.portfolioUSD)}</td><td colspan="2"></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="card panel-pad card-block">
+              <h3 class="section-subtitle">B. Bank Accounts</h3>
+              <div class="grid-3">
+                <div class="field"><label>Money Market Fund (₪)</label><input class="money" data-action="bank" data-key="moneyMarketFund" value="${month.bank.moneyMarketFund || 0}" /></div>
+                <div class="field"><label>Fixed Deposit label</label><input data-action="bank-text" data-key="fixedDepositLabel" value="${escapeAttr(month.bank.fixedDepositLabel || "")}" /></div>
+                <div class="field"><label>Fixed Deposit (₪)</label><input class="money" data-action="bank" data-key="fixedDeposit" value="${month.bank.fixedDeposit || 0}" /></div>
+                <div class="field"><label>Other label</label><input data-action="bank-text" data-key="otherLabel" value="${escapeAttr(month.bank.otherLabel || "")}" /></div>
+                <div class="field"><label>Other amount (₪)</label><input class="money" data-action="bank" data-key="otherAmount" value="${month.bank.otherAmount || 0}" /></div>
+              </div>
+            </div>
+
+            <div class="card panel-pad">
+              <h3 class="section-subtitle">C. Net Worth Summary</h3>
+              <table>
+                <tbody>
+                  <tr><td>Investment Portfolio Total (₪)</td><td class="amount-cell">₪ ${fmtILS(computed.portfolioILS)}</td></tr>
+                  <tr><td>Bank Accounts Total (₪)</td><td class="amount-cell">₪ ${fmtILS(computed.bankTotal)}</td></tr>
+                  <tr><td><strong>Total Net Worth (₪)</strong></td><td class="amount-cell"><strong>₪ ${fmtILS(computed.netWorth)}</strong></td></tr>
+                  <tr><td>After Capital Gains Tax (manual)</td><td><input data-action="net-worth-after-tax" value="${escapeAttr(month.netWorthAfterTax || "")}" /></td></tr>
+                </tbody>
+              </table>
+              <div class="net-worth-big">₪ ${fmtILS(computed.netWorth)}</div>
+            </div>
+          </div>
+        </details>
+      `;
+    }
+
+    function incomeField(label, key, value) {
+      return `<div class="field"><label>${label} (₪)</label><input class="money" data-action="income-money" data-key="${key}" value="${value || 0}" /></div>`;
+    }
+
+    function sortMark(key) {
+      return chargeSort.key === key ? (chargeSort.dir === "asc" ? "↑" : "↓") : "";
+    }
+
+    function getSortedCharges(month) {
+      const source = categoryFilter ? month.charges.filter((c) => c.category === categoryFilter) : [...month.charges];
+      source.sort((a, b) => {
+        const d = chargeSort.dir === "asc" ? 1 : -1;
+        if (chargeSort.key === "amount") return d * (Number(a.amount || 0) - Number(b.amount || 0));
+        return d * (new Date(a.date).getTime() - new Date(b.date).getTime());
+      });
+      const importedTotal = month.charges.filter((c) => c.source === "imported").reduce((s, c) => s + Number(c.amount || 0), 0);
+      const manualTotal = month.charges.filter((c) => c.source !== "imported").reduce((s, c) => s + Number(c.amount || 0), 0);
+      return { chargesRows: source, chargesTotal: month.charges.reduce((s, c) => s + Number(c.amount || 0), 0), importedTotal, manualTotal };
+    }
+
+    function chargeRowHtml(c) {
+      const editable = editingChargeId === c.id;
+      if (!editable) {
+        return `
+          <tr data-charge-id="${c.id}">
+            <td>${escapeHtml(c.date || "")}</td>
+            <td>${escapeHtml(c.merchant || "")} ${c.source === "imported" ? '<span class="tag">imported</span>' : '<span class="tag">manual</span>'}</td>
+            <td class="amount-cell ${moneyClass(-c.amount)}">₪ ${fmtILS(c.amount)}</td>
+            <td data-action="rename-category-cell" data-id="${c.id}" class="clickable" title="Double click to rename">${escapeHtml(c.category || "Other")}</td>
+            <td>${escapeHtml(c.note || "")}</td>
+            <td>
+              <button class="icon" data-action="edit-charge" data-id="${c.id}">✏️</button>
+              <button class="icon danger" data-action="delete-charge" data-id="${c.id}">🗑️</button>
+            </td>
+          </tr>
+        `;
+      }
+      const cats = globalCategories();
+      return `
+        <tr>
+          <td><input type="date" data-edit="date" data-id="${c.id}" value="${escapeAttr(c.date || "")}" /></td>
+          <td><input data-edit="merchant" data-id="${c.id}" value="${escapeAttr(c.merchant || "")}" /></td>
+          <td><input class="money" data-edit="amount" data-id="${c.id}" value="${c.amount ?? 0}" /></td>
+          <td>
+            <select data-edit="category" data-id="${c.id}">
+              ${cats.map((k) => `<option value="${escapeAttr(k)}" ${k === c.category ? "selected" : ""}>${escapeHtml(k)}</option>`).join("")}
+            </select>
+          </td>
+          <td><input data-edit="note" data-id="${c.id}" value="${escapeAttr(c.note || "")}" /></td>
+          <td>
+            <button class="icon primary" data-action="save-charge-edit" data-id="${c.id}">✓</button>
+            <button class="icon" data-action="cancel-charge-edit">✕</button>
+          </td>
+        </tr>
+      `;
+    }
+
+    function getCategoryData(month) {
+      const map = {};
+      for (const c of month.charges) {
+        const cat = c.category || "Other";
+        map[cat] = (map[cat] || 0) + Number(c.amount || 0);
+      }
+      const rows = Object.entries(map).map(([category, total]) => ({ category, total }));
+      rows.sort((a, b) => b.total - a.total);
+      const total = rows.reduce((s, r) => s + r.total, 0);
+      for (const r of rows) r.percent = total ? (r.total / total) * 100 : 0;
+      return { rows, total };
+    }
+
+    function renderMonthTabs() {
+      const nav = document.getElementById("monthNav");
+      nav.innerHTML = `
+        ${state.months.map((m) => `
+          <button class="month-tab ${m.id === activeMonthId ? "active" : ""}" data-action="switch-month" data-id="${m.id}">
+            <span>${escapeHtml(m.name)}</span>
+            ${m.id === activeMonthId ? `<span data-action="delete-month" data-id="${m.id}" title="Delete month">🗑️</span>` : ""}
+          </button>
+        `).join("")}
+        <button class="primary" data-action="new-month">+ New Month</button>
+      `;
+    }
+
+    function renderTrendChart() {
+      const canvas = document.getElementById("trendChart");
+      if (!canvas || typeof Chart === "undefined") return;
+      trendChart?.destroy();
+      const labels = state.months.map((m) => m.name);
+      const charges = state.months.map((m) => m.charges.reduce((s, c) => s + Number(c.amount || 0), 0));
+      const worth = state.months.map((m) => getMonthComputed(m).netWorth);
+      trendChart = new Chart(canvas, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            { label: "Total Charges", data: charges, borderColor: "#f59e0b", backgroundColor: "#f59e0b22", tension: 0.3 },
+            { label: "Net Worth", data: worth, borderColor: "#10b981", backgroundColor: "#10b98122", tension: 0.3 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: "#cbd5e1" } } },
+          scales: {
+            x: { ticks: { color: "#94a3b8" }, grid: { color: "#1e293b" } },
+            y: { ticks: { color: "#94a3b8", callback: (v) => `₪ ${fmtILS(v)}` }, grid: { color: "#1e293b" } }
+          }
+        }
+      });
+    }
+
+    function renderDonutChart(month) {
+      const canvas = document.getElementById("donutChart");
+      if (!canvas || typeof Chart === "undefined") return;
+      donutChart?.destroy();
+      const cat = getCategoryData(month);
+      const colors = ["#22c55e", "#06b6d4", "#3b82f6", "#a78bfa", "#f59e0b", "#ef4444", "#14b8a6", "#84cc16", "#8b5cf6", "#64748b"];
+      donutChart = new Chart(canvas, {
+        type: "doughnut",
+        data: {
+          labels: cat.rows.map((r) => r.category),
+          datasets: [{ data: cat.rows.map((r) => Number(r.total.toFixed(2))), backgroundColor: cat.rows.map((_, i) => colors[i % colors.length]), borderColor: "#0b1120", borderWidth: 1 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "bottom", labels: { color: "#cbd5e1" } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const total = cat.total || 1;
+                  const val = Number(ctx.raw || 0);
+                  const pct = ((val / total) * 100).toFixed(1);
+                  return `${ctx.label}: ₪ ${fmtILS(val)} (${pct}%)`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function bindGlobalEvents() {
+      app.onclick = async (e) => {
+        const el = e.target.closest("[data-action]");
+        if (!el) return;
+        const action = el.dataset.action;
+        const month = activeMonth();
+        if (!month && action !== "new-month") return;
+
+        if (action === "new-month") return createMonthFlow();
+        if (action === "switch-month") { activeMonthId = el.dataset.id; categoryFilter = ""; editingChargeId = null; return render(); }
+        if (action === "delete-month") return deleteMonthFlow(el.dataset.id);
+        if (action === "trigger-excel-input") return document.getElementById("excelInput")?.click();
+        if (action === "clear-filter") { categoryFilter = ""; return render(); }
+        if (action === "filter-category") { categoryFilter = el.dataset.category || ""; return render(); }
+        if (action === "open-charge-modal") return openChargeModal();
+        if (action === "edit-charge") { editingChargeId = el.dataset.id; return render(); }
+        if (action === "cancel-charge-edit") { editingChargeId = null; return render(); }
+        if (action === "save-charge-edit") return saveChargeEdit(el.dataset.id);
+        if (action === "delete-charge") return deleteChargeFlow(el.dataset.id);
+        if (action === "add-asset") {
+          month.portfolio.assets.push({ id: uid(), name: "New Asset", amountILS: 0, amountUSD: null, note: "" });
+          save(); render(); return;
+        }
+        if (action === "delete-asset") {
+          month.portfolio.assets = month.portfolio.assets.filter((a) => a.id !== el.dataset.id);
+          save(); render(); return;
+        }
+        if (action === "createFirstMonthBtn") return createMonthFlow();
+      };
+
+      app.ondblclick = async (e) => {
+        const el = e.target.closest("[data-action='rename-category-cell']");
+        if (!el) return;
+        const id = el.dataset.id;
+        const month = activeMonth();
+        const row = month.charges.find((c) => c.id === id);
+        if (!row) return;
+        const next = await inputModal("Rename category", "New category name", row.category || "Other");
+        if (!next) return;
+        const from = row.category || "Other";
+        for (const c of month.charges) {
+          if ((c.category || "Other") === from) c.category = next;
+        }
+        if (!state.categories.includes(next)) state.categories.push(next);
+        save(); showToastMsg("Category renamed", "success"); render();
+      };
+
+      app.onchange = (e) => {
+        const t = e.target;
+        const action = t.dataset.action;
+        const month = activeMonth();
+        if (!month || !action) return;
+
+        if (action === "income-money") { month.income[t.dataset.key] = parseMoney(t.value); save(); render(); }
+        if (action === "income-text") { month.income[t.dataset.key] = t.value; save(true); }
+        if (action === "portfolio-asof") { month.portfolio.asOf = t.value; save(true); }
+        if (action === "bank") { month.bank[t.dataset.key] = parseMoney(t.value); save(); render(); }
+        if (action === "bank-text") { month.bank[t.dataset.key] = t.value; save(true); }
+        if (action === "net-worth-after-tax") { month.netWorthAfterTax = t.value; save(true); }
+        if (action === "asset-name" || action === "asset-ils" || action === "asset-usd" || action === "asset-note") {
+          const asset = month.portfolio.assets.find((a) => a.id === t.dataset.id);
+          if (!asset) return;
+          if (action === "asset-name") asset.name = t.value;
+          if (action === "asset-ils") asset.amountILS = parseMoney(t.value);
+          if (action === "asset-usd") asset.amountUSD = t.value.trim() === "" ? null : parseMoney(t.value);
+          if (action === "asset-note") asset.note = t.value;
+          save(); render();
+        }
+      };
+
+      app.oninput = (e) => {
+        const t = e.target;
+        if (t.dataset.edit) return;
+      };
+
+      app.querySelectorAll("th.sortable").forEach((th) => {
+        th.onclick = () => {
+          const key = th.dataset.sort;
+          if (chargeSort.key === key) chargeSort.dir = chargeSort.dir === "asc" ? "desc" : "asc";
+          else { chargeSort.key = key; chargeSort.dir = key === "date" ? "desc" : "asc"; }
+          render();
+        };
+      });
+
+      const excelInput = document.getElementById("excelInput");
+      if (excelInput) {
+        excelInput.onchange = async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          await handleExcelImport(file);
+          excelInput.value = "";
+        };
+      }
+
+      const dropzone = document.getElementById("dropzone");
+      if (dropzone) {
+        ["dragenter", "dragover"].forEach((ev) => dropzone.addEventListener(ev, (e) => {
+          e.preventDefault(); dropzone.classList.add("drag");
+        }));
+        ["dragleave", "drop"].forEach((ev) => dropzone.addEventListener(ev, (e) => {
+          e.preventDefault(); dropzone.classList.remove("drag");
+        }));
+        dropzone.addEventListener("drop", async (e) => {
+          const file = e.dataTransfer?.files?.[0];
+          if (file && file.name.toLowerCase().endsWith(".xlsx")) await handleExcelImport(file);
+        });
+      }
+
+      document.getElementById("exportJsonBtn").onclick = exportJson;
+      document.getElementById("importJsonBtn").onclick = () => importJsonInput.click();
+      importJsonInput.onchange = handleJsonImport;
+    }
+
+    async function createMonthFlow() {
+      const name = await inputModal("Create new month", "Month name", monthNameGuess());
+      if (!name) return;
+      const m = makeMonth(name);
+      state.months.push(m);
+      activeMonthId = m.id;
+      save();
+      showToastMsg("Month created", "success");
+      render();
+    }
+
+    async function deleteMonthFlow(id) {
+      const ok = await confirmModal("Delete month?", "This will permanently delete all data for the selected month.");
+      if (!ok) return;
+      state.months = state.months.filter((m) => m.id !== id);
+      if (activeMonthId === id) activeMonthId = state.months[0]?.id || null;
+      save();
+      showToastMsg("Month deleted", "success");
+      render();
+    }
+
+    async function deleteChargeFlow(id) {
+      const month = activeMonth();
+      if (!month) return;
+      const ok = await confirmModal("Delete charge?", "This charge entry will be removed.");
+      if (!ok) return;
+      month.charges = month.charges.filter((c) => c.id !== id);
+      save();
+      showToastMsg("Charge deleted", "success");
+      render();
+    }
+
+    async function openChargeModal() {
+      const cats = globalCategories();
+      const html = `
+        <div class="field"><label>Date</label><input id="mDate" type="date" /></div>
+        <div class="field"><label>Description</label><input id="mMerchant" /></div>
+        <div class="field"><label>Amount (₪)</label><input id="mAmount" class="money" /></div>
+        <div class="field"><label>Category</label><select id="mCategory">${cats.map((c) => `<option>${escapeHtml(c)}</option>`).join("")}<option value="__new">+ New category</option></select></div>
+        <div class="field hidden" id="newCatWrap"><label>New category name</label><input id="mNewCategory" /></div>
+        <div class="field"><label>Note</label><input id="mNote" /></div>
+      `;
+      const result = await customFormModal("Add Charge", html, () => {
+        const cSel = document.getElementById("mCategory");
+        const cat = cSel.value === "__new" ? document.getElementById("mNewCategory").value.trim() : cSel.value;
+        return {
+          date: document.getElementById("mDate").value,
+          merchant: document.getElementById("mMerchant").value.trim(),
+          amount: parseMoney(document.getElementById("mAmount").value),
+          category: cat || "Other",
+          note: document.getElementById("mNote").value.trim()
+        };
+      }, () => {
+        const sel = document.getElementById("mCategory");
+        sel.onchange = () => document.getElementById("newCatWrap").classList.toggle("hidden", sel.value !== "__new");
+      });
+      if (!result) return;
+      if (!result.date || !result.merchant) return showToastMsg("Date and description are required", "error");
+      const month = activeMonth();
+      month.charges.push({ id: uid(), ...result, type: "Manual", source: "manual" });
+      if (result.category && !state.categories.includes(result.category)) state.categories.push(result.category);
+      save();
+      showToastMsg("Charge added", "success");
+      render();
+    }
+
+    function saveChargeEdit(id) {
+      const month = activeMonth();
+      const row = month.charges.find((c) => c.id === id);
+      if (!row) return;
+      const get = (k) => document.querySelector(`[data-edit="${k}"][data-id="${id}"]`);
+      row.date = get("date").value;
+      row.merchant = get("merchant").value.trim();
+      row.amount = parseMoney(get("amount").value);
+      row.category = get("category").value;
+      row.note = get("note").value.trim();
+      if (row.category && !state.categories.includes(row.category)) state.categories.push(row.category);
+      editingChargeId = null;
+      save();
+      showToastMsg("Charge updated", "success");
+      render();
+    }
+
+    async function handleExcelImport(file) {
+      try {
+        const month = activeMonth();
+        if (!month) return;
+        const data = await file.arrayBuffer();
+        const workbook = XLSX.read(data, { type: "array" });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, raw: false, defval: "" });
+        const detected = detectExcelStructure(rows);
+        if (!detected || detected.headerIndex < 0) {
+          throw new Error("Could not detect a valid header row. Please use a Diners/Mastercard export sheet.");
+        }
+        const { headerIndex, col } = detected;
+        if (col.date < 0 || col.amount < 0) {
+          throw new Error("Could not auto-map required columns (date and amount).");
+        }
+
+        const imported = [];
+        for (let i = headerIndex + 1; i < rows.length; i++) {
+          const r = rows[i];
+          const rawDate = r[col.date];
+          const rawAmount = r[col.amount];
+          const rawType = col.type >= 0 ? String(r[col.type] || "").trim() : "";
+          if (!rawDate) continue;
+          const isoDate = parseAnyDate(rawDate);
+          if (!isoDate) continue;
+          if (rawType === "צבירה למועדון") continue;
+          const numAmount = parseExcelAmount(rawAmount);
+          if (!Number.isFinite(numAmount)) continue;
+          imported.push({
+            id: uid(),
+            date: isoDate,
+            merchant: col.merchant >= 0 ? String(r[col.merchant] || "").trim() : "Unknown merchant",
+            amount: numAmount,
+            category: col.category >= 0 ? String(r[col.category] || "Other").trim() || "Other" : "Other",
+            type: rawType || "Imported",
+            note: col.note >= 0 ? String(r[col.note] || "").trim() : "",
+            source: "imported"
+          });
+        }
+
+        month.charges = month.charges.filter((c) => c.source !== "imported").concat(imported);
+        for (const c of imported) if (c.category && !state.categories.includes(c.category)) state.categories.push(c.category);
+        save();
+        showToastMsg(`Imported ${imported.length} transactions`, "success");
+        render();
+      } catch (err) {
+        console.error(err);
+        showToastMsg(`Import failed: ${err.message || "Unknown error"}`, "error");
+      }
+    }
+
+    function normalizeCellText(v) {
+      return String(v ?? "")
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, " ")
+        .replace(/[:\-–—]/g, "")
+        .replace(/[()]/g, "");
+    }
+
+    function detectExcelStructure(rows) {
+      if (!Array.isArray(rows) || !rows.length) return null;
+
+      const synonyms = {
+        date: ["תאריך", "תאריך עסקה", "transaction date", "date"],
+        merchant: ["שם בית עסק", "בית עסק", "merchant", "description", "תיאור"],
+        amount: ["סכום חיוב", "חיוב", "charge amount", "charged amount", "billing amount", "amount charged"],
+        type: ["סוג עסקה", "type", "transaction type"],
+        category: ["ענף", "קטגוריה", "category"],
+        note: ["הערות", "notes", "note"]
+      };
+
+      let best = { row: -1, score: -1 };
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i] || [];
+        let score = 0;
+        for (const cell of row) {
+          const t = normalizeCellText(cell);
+          if (!t) continue;
+          for (const key of Object.keys(synonyms)) {
+            if (synonyms[key].some((s) => t.includes(normalizeCellText(s)))) score += 2;
+          }
+        }
+        if (score > best.score) best = { row: i, score };
+      }
+      if (best.row < 0 || best.score < 2) return null;
+
+      const header = (rows[best.row] || []).map((c) => normalizeCellText(c));
+      const col = { date: -1, merchant: -1, amount: -1, type: -1, category: -1, note: -1 };
+      for (const key of Object.keys(col)) {
+        const words = synonyms[key].map(normalizeCellText);
+        col[key] = header.findIndex((h) => words.some((w) => h.includes(w)));
+      }
+
+      // Strong preference: charges must come from "סכום חיוב" and not "סכום עסקה".
+      const amountChargeIdx = header.findIndex((h) => h.includes("סכום חיוב"));
+      if (amountChargeIdx >= 0) col.amount = amountChargeIdx;
+
+      // Fallback inference from first few data rows if merchant/amount/date not found in header by text.
+      const sampleStart = best.row + 1;
+      const sampleEnd = Math.min(rows.length, sampleStart + 20);
+      const maxCols = Math.max(...rows.slice(sampleStart, sampleEnd).map((r) => (r || []).length), 0);
+      if (col.date < 0 || col.amount < 0 || col.merchant < 0) {
+        let bestDateIdx = col.date;
+        let bestDateHits = -1;
+        let bestAmountIdx = col.amount;
+        let bestAmountHits = -1;
+        let bestTextIdx = col.merchant;
+        let bestTextHits = -1;
+        for (let ci = 0; ci < maxCols; ci++) {
+          let dateHits = 0;
+          let amountHits = 0;
+          let textHits = 0;
+          for (let ri = sampleStart; ri < sampleEnd; ri++) {
+            const value = (rows[ri] || [])[ci];
+            if (parseAnyDate(value)) dateHits++;
+            if (Number.isFinite(parseExcelAmount(value)) && String(value ?? "").trim() !== "") amountHits++;
+            const t = String(value ?? "").trim();
+            if (t && !Number.isFinite(Number(t)) && !parseAnyDate(t)) textHits++;
+          }
+          if (dateHits > bestDateHits) { bestDateHits = dateHits; bestDateIdx = ci; }
+          if (amountHits > bestAmountHits) { bestAmountHits = amountHits; bestAmountIdx = ci; }
+          if (textHits > bestTextHits) { bestTextHits = textHits; bestTextIdx = ci; }
+        }
+        if (col.date < 0 && bestDateHits > 0) col.date = bestDateIdx;
+        if (col.amount < 0 && bestAmountHits > 0) col.amount = bestAmountIdx;
+        if (col.merchant < 0 && bestTextHits > 0) col.merchant = bestTextIdx;
+      }
+
+      // If both headers exist, always lock amount column to "סכום חיוב".
+      const amountTransactionIdx = header.findIndex((h) => h.includes("סכום עסקה"));
+      if (amountChargeIdx >= 0) col.amount = amountChargeIdx;
+      if (amountChargeIdx < 0 && amountTransactionIdx >= 0 && col.amount === amountTransactionIdx) {
+        // Keep inferred column if available; otherwise this format is ambiguous.
+        col.amount = -1;
+      }
+
+      return { headerIndex: best.row, col };
+    }
+
+    function parseExcelAmount(value) {
+      const raw = String(value ?? "").trim();
+      if (!raw) return NaN;
+      const isParenNegative = raw.startsWith("(") && raw.endsWith(")");
+      const hasMinus = /-/.test(raw);
+      const clean = raw
+        .replace(/[₪,$\s]/g, "")
+        .replace(/[()]/g, "")
+        .replace(/,/g, "");
+      const num = Number(clean);
+      if (!Number.isFinite(num)) return NaN;
+      return (isParenNegative || hasMinus) ? -Math.abs(num) : num;
+    }
+
+    function parseAnyDate(v) {
+      if (!v) return null;
+      const s = String(v).trim();
+      const excelSerial = Number(s);
+      if (Number.isFinite(excelSerial) && excelSerial > 20000 && excelSerial < 90000 && typeof XLSX !== "undefined" && XLSX.SSF) {
+        const dateObj = XLSX.SSF.parse_date_code(excelSerial);
+        if (dateObj && dateObj.y && dateObj.m && dateObj.d) {
+          const dt = new Date(dateObj.y, dateObj.m - 1, dateObj.d);
+          if (!Number.isNaN(dt.getTime())) return dt.toISOString().slice(0, 10);
+        }
+      }
+      const direct = new Date(s);
+      if (!Number.isNaN(direct.getTime())) return direct.toISOString().slice(0, 10);
+      const m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/);
+      if (m) {
+        const d = Number(m[1]);
+        const mo = Number(m[2]) - 1;
+        let y = Number(m[3]);
+        if (y < 100) y += 2000;
+        const dt = new Date(y, mo, d);
+        if (!Number.isNaN(dt.getTime())) return dt.toISOString().slice(0, 10);
+      }
+      return null;
+    }
+
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `finance-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      showToastMsg("Backup exported", "success");
+    }
+
+    async function handleJsonImport(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const raw = await file.text();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.months)) throw new Error("Invalid backup format.");
+        if (state.months.length > 0) {
+          const ok = await confirmModal("Replace existing data?", "Import will overwrite your current local data.");
+          if (!ok) return;
+        }
+        if (!Array.isArray(parsed.categories)) parsed.categories = [...DEFAULT_CATEGORIES];
+        state = parsed;
+        activeMonthId = state.months[0]?.id || null;
+        save();
+        showToastMsg("Backup imported", "success");
+        render();
+      } catch (err) {
+        console.error(err);
+        showToastMsg(`Import failed: ${err.message || "Unknown error"}`, "error");
+      } finally {
+        importJsonInput.value = "";
+      }
+    }
+
+    function showToastMsg(text, type = "") {
+      const toast = document.createElement("div");
+      toast.className = `toast ${type}`;
+      toast.textContent = text;
+      toastWrap.appendChild(toast);
+      setTimeout(() => toast.remove(), 2600);
+    }
+
+    function monthNameGuess() {
+      return new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric" }).format(new Date());
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
+    function escapeAttr(s) { return escapeHtml(s); }
+
+    function confirmModal(title, message) {
+      return new Promise((resolve) => {
+        modalRoot.innerHTML = `
+          <div class="modal-backdrop">
+            <div class="modal">
+              <h3>${escapeHtml(title)}</h3>
+              <p>${escapeHtml(message)}</p>
+              <div class="row">
+                <button id="mCancel">Cancel</button>
+                <button id="mOk" class="danger">Delete</button>
+              </div>
+            </div>
+          </div>
+        `;
+        document.getElementById("mCancel").onclick = () => { modalRoot.innerHTML = ""; resolve(false); };
+        document.getElementById("mOk").onclick = () => { modalRoot.innerHTML = ""; resolve(true); };
+      });
+    }
+
+    function inputModal(title, label, initial = "") {
+      return new Promise((resolve) => {
+        modalRoot.innerHTML = `
+          <div class="modal-backdrop">
+            <div class="modal">
+              <h3>${escapeHtml(title)}</h3>
+              <div class="field"><label>${escapeHtml(label)}</label><input id="mInput" value="${escapeAttr(initial)}" /></div>
+              <div class="row">
+                <button id="mCancel">Cancel</button>
+                <button id="mOk" class="primary">Save</button>
+              </div>
+            </div>
+          </div>
+        `;
+        const input = document.getElementById("mInput");
+        input.focus();
+        input.select();
+        document.getElementById("mCancel").onclick = () => { modalRoot.innerHTML = ""; resolve(""); };
+        document.getElementById("mOk").onclick = () => {
+          const val = input.value.trim();
+          modalRoot.innerHTML = "";
+          resolve(val);
+        };
+      });
+    }
+
+    function customFormModal(title, bodyHtml, collect, onReady = null) {
+      return new Promise((resolve) => {
+        modalRoot.innerHTML = `
+          <div class="modal-backdrop">
+            <div class="modal">
+              <h3>${escapeHtml(title)}</h3>
+              <div>${bodyHtml}</div>
+              <div class="row">
+                <button id="fCancel">Cancel</button>
+                <button id="fSave" class="primary">Save</button>
+              </div>
+            </div>
+          </div>
+        `;
+        onReady?.();
+        document.getElementById("fCancel").onclick = () => { modalRoot.innerHTML = ""; resolve(null); };
+        document.getElementById("fSave").onclick = () => {
+          const data = collect();
+          modalRoot.innerHTML = "";
+          resolve(data);
+        };
+      });
+    }
+
+    if (!state.months.length) {
+      // Keep empty state until user creates first month.
+    } else {
+      activeMonthId = activeMonthId || state.months[0].id;
+    }
+    render();
+  </script>
+</body>
+</html>
